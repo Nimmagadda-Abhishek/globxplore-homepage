@@ -6,7 +6,7 @@ export const cities = [
   ['Seattle','University of Washington','washington.edu','West'],
   ['Austin','University of Texas at Austin','utexas.edu','South']
 ]
-export const universities = [
+const americanSchools = [
  ...cities,
  ['Durham, North Carolina','Duke University','duke.edu','South'],
  ['Hoboken, New Jersey','Stevens Institute of Technology','stevens.edu','Northeast'],
@@ -19,15 +19,45 @@ export const universities = [
  ['Las Vegas, Nevada','University of Nevada, Las Vegas','unlv.edu','West']
 ]
 
+export const countries = ['United Kingdom','United States','Canada','Australia','Ireland','France']
+export const universities = [
+ ...americanSchools.map(([city,name,url])=>[city,name,url,'United States']),
+ ['London','University College London','ucl.ac.uk','United Kingdom'],
+ ['Manchester','University of Manchester','manchester.ac.uk','United Kingdom'],
+ ['Edinburgh','University of Edinburgh','ed.ac.uk','United Kingdom'],
+ ['Glasgow','University of Glasgow','gla.ac.uk','United Kingdom'],
+ ['Birmingham','University of Birmingham','birmingham.ac.uk','United Kingdom'],
+ ['Leeds','University of Leeds','leeds.ac.uk','United Kingdom'],
+ ['Bristol','University of Bristol','bristol.ac.uk','United Kingdom'],
+ ['Cardiff','Cardiff University','cardiff.ac.uk','United Kingdom'],
+ ['Belfast','Queen’s University Belfast','qub.ac.uk','United Kingdom'],
+ ['Toronto','University of Toronto','utoronto.ca','Canada'],
+ ['Vancouver','University of British Columbia','ubc.ca','Canada'],
+ ['Melbourne','University of Melbourne','unimelb.edu.au','Australia'],
+ ['Sydney','University of Sydney','sydney.edu.au','Australia'],
+ ['Dublin','Trinity College Dublin','tcd.ie','Ireland'],
+ ['Cork','University College Cork','ucc.ie','Ireland'],
+ ['Paris','Sorbonne University','sorbonne-universite.fr','France'],
+ ['Lyon','Université Claude Bernard Lyon 1','univ-lyon1.fr','France']
+]
+export const ukGuide = [
+ ['Why study in the UK?',9,'Explore universities across England, Scotland, Wales and Northern Ireland. Start with two courses in your subject and compare their modules, teaching styles and assessments.','For example, a computing course with an industry project offers a different experience from one centred on a research dissertation. Ask which options are available to international students.'],
+ ['Choosing a UK course and intake',10,'Check the university course page for start dates and entry requirements. For undergraduate applications, review the UCAS course listing. For postgraduate study, follow the application instructions for your chosen department.', ['Compare required and optional modules','Check how the university assesses your Indian qualifications','Confirm the application route and deadline','Prepare your references and supporting documents']],
+ ['Budgeting for a UK degree',13,'Use the international tuition fee for your chosen course and entry year. Check how much you need to pay to secure your place and when the remaining fees are due.','Build a monthly budget in pounds for rent, food, transport and personal expenses. Compare the full cost of studying in London with another university city before choosing an offer.'],
+ ['Accommodation and student life',12,'Compare university halls with private rentals. A lower weekly rent can cost more overall if the contract runs through the summer or bills are separate.', ['Check the contract length and total rent','Compare travel time to lectures','Ask what is included in the deposit and bills','Check move-in dates against your arrival plans']],
+ ['English language requirements',11,'Check the exact test and minimum section scores listed for your course. If you have already studied in English, ask the admissions team what evidence it accepts.','Confirm the version of the test you need before paying the booking fee.'],
+ ['Your offer, CAS and UK Student visa',13,'Read each condition in your offer and ask your university what it needs before it can issue a Confirmation of Acceptance for Studies (CAS). Check the details on your CAS against your passport and course information.', ['Track outstanding offer conditions','Confirm your course dates and fees with the university','Use GOV.UK to check which documents apply to you']],
+ ['UK scholarships and funding',9,'Look for scholarships on the university’s international funding page and on your department’s website. Check whether students from India are eligible and whether you need a separate application.','Compare confirmed awards against the total cost of your degree. If you plan to use an education loan, discuss payment dates with your lender before the university deposit deadline.']
+]
 export const services = [
  ['Career and Course Planning',7,'Compare career paths with a counsellor.','Start with the classes you enjoy, the work you want to do and your academic record. We compare degree options and identify the skills each program expects. Bring a transcript and a few examples of roles that interest you.'],
- ['Visa Assistance',8,'Prepare your documents and practise for your interview.','Organise your admission documents and funding records. In a practice interview, explain your choice of program, your financial plan and what you hope to do after graduation. Use the US embassy’s instructions for your actual appointment.'],
+ ['Visa Assistance',13,'Prepare your documents and practise for your interview.','Organise your admission documents and funding records. In a practice interview, explain your choice of program, your financial plan and what you hope to do after graduation. Follow the official visa guidance for your destination.'],
  ['University Admissions Counselling',9,'Plan applications, essays and recommendations.','Build a calendar for each university. We review your statement of purpose, help you choose referees and track transcripts and score reports. Once decisions arrive, compare offers by curriculum, funding and total cost.'],
- ['Information on Institutions',10,'Compare courses, campuses and funding.','Explore public universities, private colleges and community colleges. Compare the department’s course catalogue with your goals and check the campus location, class format and resources for international students.'],
+ ['Information on Institutions',10,'Compare courses, campuses and funding.','Compare universities across the UK and other study destinations. Compare the department’s course catalogue with your goals and check the campus location, class format and resources for international students.'],
  ['Travel Assistance',11,'Plan your arrival and airport transfer.','Work back from orientation and housing check-in. Compare arrival airports, connection times, baggage allowances and the last shuttle to campus. Keep a backup plan for a late arrival.'],
  ['Accommodation Assistance',12,'Compare residence halls and shared apartments.','Consider travel time to class, deposits, utilities, furniture and meal plans. We help you list questions for the housing office and compare a campus contract with a shared rental.'],
  ['Organizing On-Spot Admissions',13,'Prepare for meetings with admissions teams.','For meetings with visiting university representatives, prepare a short introduction and copies of academic records. Ask about prerequisites, scholarship deadlines and how to follow up. Admissions decisions rest with each university.'],
- ['Pre-Departure Briefings',14,'Get ready for your first week in the US.','Plan the first few days after landing, from picking up your keys to attending orientation. Make a checklist of campus contacts, transport, health coverage and course registration.'],
+ ['Pre-Departure Briefings',14,'Get ready for your first week abroad.','Plan the first few days after landing, from picking up your keys to attending orientation. Make a checklist of campus contacts, transport, health coverage and course registration.'],
  ['Academic Profile Assessment',7,'Find programs that match your grades, experience and goals.','Bring your marksheets, English test results and a summary of your projects or work experience. We compare them with course prerequisites, flag gaps and put together a shortlist that fits your budget and preferred intake.'],
  ['Test Preparation',11,'Choose the right exam and build a practice schedule.','Check which scores each department accepts before booking IELTS, TOEFL or PTE. Depending on your degree, you may also need to plan for the SAT, ACT, GRE or GMAT. Start with a practice test and set aside time for feedback before your application deadline.'],
  ['Statement of Purpose and Application Review',13,'Get feedback on your essays, references and application forms.','Explain what drew you to your field with a concrete example from a project, internship or class. We review how clearly your statement connects that experience to the program. We also help you check your CV, brief referees and catch missing documents.'],
@@ -51,9 +81,9 @@ export const tests = [
 ]
 export const posts=[
  ['Getting ready for IELTS Academic',11,'Try a timed sample before booking a test. Use your results to decide where to focus your practice.','#ielts/format'],
- ['How to shortlist US universities',15,'Start with a degree, then compare the courses, campus location and cost of each option.','#usa/guide1'],
- ['Funding your US degree',13,'Compare scholarship deadlines and prepare questions for your education loan provider.','#usa/guide6'],
- ['Choosing your first home',12,'Compare housing contracts and transport before you commit to a room.','#usa/guide3'],
- ['Preparing for your interview',8,'Practise explaining your program choice and organising your records.','#usa/interview'],
+ ['How to shortlist UK universities',15,'Start with a degree, then compare the courses, campus location and cost of each option.','#uk/guide1'],
+ ['Funding your UK degree',13,'Compare scholarship deadlines and prepare questions for your education loan provider.','#uk/guide6'],
+ ['Choosing your first home',12,'Compare housing contracts and transport before you commit to a room.','#uk/guide3'],
+ ['Preparing for your interview',7,'Practise explaining your program choice and organising your records.','#uk/interview'],
  ['Before you fly',14,'Check arrival arrangements, move-in dates and orientation times.','#services/service7']
 ]

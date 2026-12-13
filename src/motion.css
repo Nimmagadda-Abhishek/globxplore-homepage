@@ -1,0 +1,50 @@
+.slideControls{position:absolute;bottom:4%;left:44%;transform:translateX(-50%);display:flex;align-items:center;border-radius:24px;padding:2px 9px;background:#ffffffbf}
+.slideControls button{display:grid;place-items:center;width:30px;height:30px}
+.slideControls button:not(.playback):before{content:'';width:8px;height:8px;background:#8196ab;border-radius:8px}
+.slideControls button[aria-current]:before{background:#164c93;width:21px}
+.slideControls .playback{font-size:12px;color:#143f78}
+.draft{margin-top:16px;padding:14px;color:#14477e;background:var(--ice);border-left:3px solid var(--blue);overflow-wrap:anywhere}
+form :is(input,select,textarea):focus{outline:2px solid var(--blue);box-shadow:0 0 0 5px #1d60ad19}
+form :user-invalid{border-color:#bf1740}
+summary{cursor:pointer}
+@media(max-width:820px){.slideControls{left:33%;bottom:2%}}
+@media(max-width:570px){
+ .hero{height:max(106vw,415px);background-size:auto 58%}
+ .caption{bottom:52px}
+ .slideControls{left:50%;bottom:9px}
+ .caption .slideCopy>div{font-size:max(14px,4vw)}
+ .hero .arrow{z-index:1;color:#164c93}
+}
+@keyframes arrive{from{opacity:0;transform:translateY(12px)}}
+@keyframes slideIn{from{opacity:0;transform:translateX(var(--shift))}}
+@keyframes bob{50%{transform:translateY(-6px)}}
+@keyframes confirm{from{opacity:0;transform:translateY(-8px) scale(.98)}}
+@keyframes draw{from{transform:scaleX(0)}}
+@media(prefers-reduced-motion:no-preference){
+ html{scroll-behavior:smooth}
+ main{animation:arrive .32s ease-out}
+ .slideCopy>*{animation:slideIn .5s cubic-bezier(.16,.8,.3,1) backwards}
+ .slideCopy h1{animation-delay:.08s}
+ .slideCopy .btn{animation-delay:.16s}
+ .symbols i{animation:bob 1.8s ease-in-out 2}
+ .symbols i:nth-child(2){animation-delay:.2s}
+ .symbols i:nth-child(3){animation-delay:.4s}
+ .symbols i:nth-child(4){animation-delay:.6s}
+ .slideControls button:before,button,.btn,.tile,.post,.school,.stats svg,form input,form select,form textarea,.city b{transition:transform .22s,box-shadow .22s,background-color .22s,color .22s,width .25s,border-color .22s}
+ .draft,aside,nav.visible{animation:confirm .25s ease-out}
+ .panel,.school,#interview h3,details[open] p,.pageHero h1,.post{animation:arrive .38s ease-out}
+ .guide h2:after{transform-origin:left;animation:draw .7s ease-out}
+ .photo:before{transition:transform .5s ease}
+ button:active,.btn:active{transform:scale(.96)}
+ @media(hover:hover){
+  a.tile:hover,.post:hover,.school:hover,.stats a:hover svg{transform:translateY(-5px)}
+  .btn:hover{transform:translateY(-2px);box-shadow:0 7px 16px #12376129}
+  .post:hover .photo:before,.row .photo:hover:before{transform:scale(1.05)}
+  .hero .arrow:hover{transform:scale(1.16)}
+  .city:hover b{background-color:#10244488}
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ .city .photo{transition:none}
+ .city:hover .photo{transform:none}
+}

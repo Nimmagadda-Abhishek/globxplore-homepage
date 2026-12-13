@@ -1,11 +1,14 @@
-import {useState,useEffect,Fragment} from 'react'
-import {cities,services,guide,posts,tests} from './content'
+import {useState,useEffect,useRef,Fragment} from 'react'
+import {cities,universities,services,guide,posts,tests} from './content'
 import './App.css'
+import './motion.css'
+import {useReveals, useReducedMotion} from './motion'
 
 const email=import.meta.env.VITE_COUNSELLING_EMAIL || 'info@globxplore.in'
+const serviceIcons=['chat','plane','cap','bank','globe','home','mail','time','chat','keys','mail','cap','bank']
 const links=[
  ['Home','home'],['About','home/about',['Student questions','home/faq']],
- ['Study Abroad','usa',['US destinations','home/cities'],['Universities','home/universities']],
+ ['Study Abroad','usa',['Interview practice','usa/interview'],['US destinations','home/cities'],['Universities','home/universities']],
  ['Courses','ielts',['IELTS exam format','ielts/format'],['Test preparation','home/prep']],
  ['Services','services'],['Contact','contact'],['News & Posts','home/news']
 ]
@@ -33,7 +36,7 @@ function Header({page}){
  const [menu,setMenu]=useState(false)
  const [drop,setDrop]=useState('')
  const [query,setQuery]=useState('')
- const choices=[...links,...services.map(([s],i)=>[s,'services/service'+i]),...guide.map(([s],i)=>[s,'usa/guide'+i]),...cities.map(([s,u])=>[s+' · '+u,'home/universities']),['IELTS Academic','ielts'],['Enquiry Form','home/enquiry']]
+ const choices=[...links,...services.map(([s],i)=>[s,'services/service'+i]),...guide.map(([s],i)=>[s,'usa/guide'+i]),...universities.map(([s,u],i)=>[s+' · '+u,'home/city'+i]),['IELTS Academic','ielts'],['Enquiry Form','home/enquiry']]
  const results=choices.filter(([s])=>s.toLowerCase().includes(query.trim().toLowerCase()))
  function close(){setMenu(false);setDrop('')}
  return <header onKeyDown={e=>{if(e.key==='Escape')close()}} onClick={e=>{if(e.target.closest('a'))close()}}>
@@ -51,52 +54,98 @@ function Header({page}){
 }
 function Footer(){
  return <footer><div className="wrap"><div className="cityLinks">{cities.map(([c],i)=><a key={c} href={'#home/city'+i}>{c}</a>)}</div>
- <div className="grid"><div><h3>GlobXplore</h3>Overseas Education Consultancy<p>Planning your studies in the United States?</p><a href="#contact">Contact our team →</a></div>
+ <div className="grid"><div><h3>GlobXplore</h3>Overseas Education Consultancy<p>US admissions, scholarship guidance and visa preparation for students in India.</p><a href="#contact">Contact our team →</a></div>
  <div><h3>Student Services</h3><a href="#usa">Study in the USA</a><a href="#ielts">IELTS preparation</a><a href="#services">Admission guidance</a><a href="#home/news">News & Posts</a></div>
  <div><h3>For Enquiries</h3><a href={'mailto:'+email}>{email}</a><a href="#home/enquiry">Enquiry form</a><a href="#home/faq">Student questions</a></div></div>
  <div className="copyright">© {new Date().getFullYear()} GlobXplore <a href="#" onClick={e=>{e.preventDefault();window.scrollTo(0,0)}}>Back to top ↑</a></div></div></footer>
 }
 function Form({contact=false}){
- const fields=contact?['Your name','Your email','Subject']:['Your full name','Your email','Contact number','Address','Course of interest']
+ const [draft,setDraft]=useState(false)
+ const fields=contact?['Your name','Your email','Contact number','Subject']:['Your full name','Your email','Contact number','Course of interest']
  function submit(e){
   e.preventDefault()
+  setDraft(true)
   const data=new FormData(e.currentTarget)
   window.location.href='mailto:'+email+'?subject='+encodeURIComponent(data.get('Subject')||'Study in the USA enquiry')+'&body='+encodeURIComponent([...data].map(([k,v])=>k+': '+v).join('\n'))
  }
- return <form onSubmit={submit}>
- {!contact&&<h2><Icon name="plane"/> Enquiry Form</h2>}
- {fields.map(f=><label key={f}>{f}<input required={f!=='Address'} name={f} type={f.includes('email')?'email':f.includes('number')?'tel':'text'}/></label>)}
- {contact?<label>Your message (optional)<textarea rows="6" name="Message"/></label>:<>
- <label>Which service are you looking for?<select name="Service"><option>Course Preparation</option>{services.map(([s])=><option key={s}>{s}</option>)}</select></label>
- <label>Preferred destination<select name="Destination"><option>United States</option>{cities.map(([c])=><option key={c}>{c}</option>)}</select></label></>}
- <small>Send the draft in your email app to complete your enquiry.</small><button className="btn">Open email draft</button></form>
+ return <form onSubmit={submit} onChange={()=>setDraft(false)}>
+ {!contact&&<h2><Icon name="plane"/> Quick Enquiry</h2>}
+ {fields.map(f=><label key={f}>{f}<input required={f!=='Contact number'} name={f} type={f.includes('email')?'email':f.includes('number')?'tel':'text'}/></label>)}
+ <label>Preferred destination<select name="Destination"><option>United States</option>{cities.map(([c])=><option key={c}>{c}, USA</option>)}</select></label>
+ <label>Which service are you looking for?<select name="Service"><option>General consultation</option>{services.map(([s])=><option key={s}>{s}</option>)}</select></label>
+ <label>Your question (optional)<textarea rows={contact?5:2} name="Message" placeholder="Tell us about your preferred intake and study plans"/></label>
+ <small>Send the draft in your email app to complete your enquiry.</small><button className="btn">{draft?'Reopen email draft':'Open email draft'}</button>
+ <div role="status">{draft&&<div className="draft"><Icon name="mail"/> Finish sending in your email app. If it didn’t open, email {email} directly.</div>}</div>
+ </form>
 }
 function Hero(){
+ const slides=[
+ ['Personal counselling for students in India, from university selection to visa preparation','Study in the USA','Book a Consultation','#home/enquiry'],
+ ['Find scholarships and prepare your documents for an education loan','Fund Your Degree','Explore Funding','#usa/guide6'],
+ ['Get ready for the English test your university accepts','IELTS | TOEFL | PTE','Explore IELTS','#ielts'],
+ ['Review your statement of purpose, references and application before you submit','US Admissions','Explore Services','#services']
+ ]
+ const count=slides.length
  const [index,setIndex]=useState(0)
- const [intro,title,label,link]=[
- ['Prepare for US university admissions with our English test preparation classes','IELTS | TOEFL | PTE','Enroll Now','#home/enquiry'],
- ['Explore American universities, courses and campus life with GlobXplore','Study in the USA','Explore the USA','#usa'],
- ['From your first shortlist to your first day on campus','US Admissions','Our Services','#services']
- ][index]
- return <div className="hero"><button aria-label="Previous slide" onClick={()=>setIndex((index+2)%3)}>‹</button>
- <div className="symbols">{['mic','keys','audio','laptop'].map(n=><i key={n}><Icon name={n}/></i>)}</div>
- <div className="caption" aria-live="polite"><div>{intro}</div><h1>{title}</h1><a className="btn" href={link}>{label}</a></div>
- <button aria-label="Next slide" onClick={()=>setIndex((index+1)%3)}>›</button></div>
+ const [direction,setDirection]=useState(1)
+ const [paused,setPaused]=useState(false)
+ const [hover,setHover]=useState(false)
+ const [visible,setVisible]=useState(false)
+ const hero=useRef(null)
+ const reduced=useReducedMotion()
+ const playing=visible&&!paused&&!hover&&!reduced
+ useEffect(()=>{
+  const observer=new IntersectionObserver(([entry])=>setVisible(entry.isIntersecting))
+  observer.observe(hero.current)
+  return ()=>observer.disconnect()
+ },[])
+ useEffect(()=>{
+  if(!playing)return
+  const timer=setInterval(()=>{
+   if(document.hidden)return
+   setDirection(1)
+   setIndex(i=>(i+1)%count)
+  },6500)
+  return ()=>clearInterval(timer)
+ },[playing,count])
+ function show(next,dir){
+  setPaused(true)
+  setDirection(dir)
+  setIndex((next+count)%count)
+ }
+ const [intro,title,label,link]=slides[index]
+ return <div className="hero" ref={hero} role="region" aria-roledescription="carousel" aria-label="Study abroad highlights"
+   onMouseEnter={()=>setHover(true)} onMouseLeave={()=>setHover(false)}
+   onFocus={e=>{if(e.target.matches(':focus-visible'))setPaused(true)}}>
+   <button className="arrow" aria-label="Previous slide" onClick={()=>show(index-1,-1)}>&lsaquo;</button>
+   <div className="symbols" key={'icons'+index}>{['mic','keys','audio','laptop'].map(n=><i key={n}><Icon name={n}/></i>)}</div>
+   <div className="caption" aria-live={playing?'off':'polite'} aria-atomic="true" style={{'--shift':direction*32+'px'}}>
+    <div key={index} className="slideCopy"><div>{intro}</div><h1>{title}</h1><a className="btn" href={link}>{label}</a></div>
+   </div>
+   <button className="arrow" aria-label="Next slide" onClick={()=>show(index+1,1)}>&rsaquo;</button>
+   <div className="slideControls">
+    {slides.map(([,name],i)=><button key={name} aria-label={'Show '+name} aria-current={index===i?'true':undefined} onClick={()=>show(i,i>index?1:-1)}/>)}
+    {!reduced&&<button className="playback" aria-label={paused?'Play slideshow':'Pause slideshow'} onClick={()=>setPaused(!paused)}>{paused?'▶':'❚❚'}</button>}
+   </div>
+ </div>
 }
 function Schools(){
  const [region,setRegion]=useState('All regions')
  return <section className="wrap center" id="universities"><h2><Icon name="bank"/> Explore US Universities</h2>
  <div className="filters">{['All regions','Northeast','West','Midwest','South'].map(r=><button key={r} aria-pressed={r===region} onClick={()=>setRegion(r)}>{r}</button>)}</div>
- <div className="grid">{cities.map(([city,school,url,r],i)=>(region===r||region==='All regions')&&<a id={'city'+i} className="school" key={city} href={'https://www.'+url} target="_blank" rel="noreferrer">{school} ↗<small>{city}</small></a>)}</div></section>
+ <div className="grid">{universities.map(([city,school,url,r],i)=>(region===r||region==='All regions')&&<a id={'city'+i} className="school" key={city} href={'https://www.'+url} target="_blank" rel="noreferrer">{school} ↗<small>{city}</small></a>)}</div></section>
 }
 function Home({anchor}){
  const [more,setMore]=useState(false)
  return <><Hero/>
- <div className="pale"><div className="wrap stats">{[['globe','6','US destinations','home/cities'],['cap','4','IELTS skills','ielts/format'],['bank','6','Featured universities','home/universities'],['time','8','Student services','services']].map(([icon,value,title,url])=><a key={title} href={'#'+url}><Icon name={icon}/><b>{value}</b>{title}</a>)}</div></div>
- <section className="wrap pair welcome" id="about"><Photo n={16}/><div><h2>Welcome to GlobXplore</h2><p>We help students choose a course and a US university that fit their interests, academic background and budget. Our counsellors work with you on your shortlist, applications and English test preparation, right through to your first week on campus.</p></div></section>
- <section className="pale" id="cities"><div className="wrap"><h2>Most Preferred US Destinations for Students</h2><div className="grid">{cities.map(([city],i)=><a className="city" key={city} href={'#home/city'+i} ><Photo n={i}/><b>{city}</b></a>)}</div></div></section>
- <section className="wrap center"><h2>Services</h2><div className="grid">{[0,-1,2,4,1,5].map((i,j)=><a className="tile" key={i} href={i<0?'#ielts':'#services/service'+i}><Icon name={['chat','cap','bank','globe','plane','home'][j]}/><h3>{services[i]?.[0]||'Course Preparation'}</h3>{services[i]?.[2]||'Practise reading, writing, listening and speaking for IELTS.'}</a>)}</div></section>
- <div id="prep" className="pair wrap center"><Photo n={17}/><div><b>ONE TEST FOR GLOBAL SUCCESS</b><h2>IELTS | TOEFL | PTE</h2><p>Test Preparation Classes</p><a className="btn" href="#ielts">Explore IELTS</a> <a className="btn" href="#home/enquiry">Enroll Now</a></div></div>
+ <div className="pale"><div className="wrap stats">{[['globe','6','US destinations','home/cities'],['cap','4','IELTS skills','ielts/format'],['bank',universities.length,'Featured universities','home/universities'],['time',services.length,'Student services','services']].map(([icon,value,title,url])=><a key={title} href={'#'+url}><Icon name={icon}/><b>{value}</b>{title}</a>)}</div></div>
+ <section className="wrap pair welcome" id="about"><Photo n={16}/><div><h2>Welcome to GlobXplore</h2><p>Our counsellors work with students in India who want to study in the United States. We start with your academic record, career plans and budget, then help you compare courses and build a university shortlist.</p><p>Bring us your questions about test scores, scholarships or education loans. We can also review your application, practise interview questions with you and help you plan your arrival.</p><a href="#services">Explore all services →</a></div></section>
+ <section className="pale" id="cities"><div className="wrap"><h2>Explore US Study Destinations</h2><div className="grid">{cities.map(([city],i)=><a className="city" key={city} href={'#home/city'+i} ><Photo n={i}/><b>{city}</b></a>)}</div></div></section>
+ <section className="wrap center"><h2>Overseas Education Services</h2>
+ <div className="grid">{[8,2,9,0,10,11,1,12,7].map(i=><a className="tile" key={i} href={'#services/service'+i}>
+   <Icon name={serviceIcons[i]}/><h3>{services[i][0]}</h3>{services[i][2]}
+ </a>)}</div><a className="btn" href="#services">View all services</a></section>
+ <div id="prep" className="pair wrap center"><Photo n={17}/><div><b>PREPARE FOR US ADMISSIONS</b><h2>IELTS | TOEFL | PTE</h2><p>English language tests</p><a className="btn" href="#ielts">Explore IELTS</a> <a className="btn" href="#home/enquiry">Enroll Now</a></div></div>
  <section id="news" className="wrap center"><h2>News & Posts</h2><div className="grid">{posts.slice(0,more?6:3).map(([title,n,desc,url])=><a key={title} className="post pale" href={url}><Photo n={n}/><h3>{title}</h3><p>{desc}</p></a>)}</div><button className="btn" onClick={()=>setMore(!more)}>{more?'Show Less':'View More »'}</button></section>
  <a className="promo" href="#usa">Study in the USA →</a>
  <section className="pale" id="enquiry"><div className="wrap pair"><Photo n={18}/><Form/></div></section>
@@ -108,6 +157,7 @@ export default function App(){
  const pages={home:Home,services:Services,usa:USA,ielts:IELTS,contact:Contact}
  const page=Object.hasOwn(pages,route)?route:'home'
  const Page=pages[page]
+ useReveals(page)
  useEffect(()=>{
   function change(){setHash(location.hash)}
   window.addEventListener('hashchange',change)
@@ -116,38 +166,56 @@ export default function App(){
  useEffect(()=>{
   document.title=({home:'Study in the USA',ielts:'IELTS',usa:'US Study Guide',services:'Our Services',contact:'Contact Us'})[page]+' | GlobXplore'
   const target=document.getElementById(anchor||route)
-  if(target)target.scrollIntoView()
-  else window.scrollTo(0,0)
+  if(target)target.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+  else window.scrollTo({top:0,behavior:"instant"})
  },[hash,anchor,page,route])
- return <div id="top"><Header page={page}/><main><Page anchor={anchor}/></main><Footer/></div>
+ return <div id="top"><Header page={page}/><main key={page}><Page anchor={anchor}/></main><Footer/></div>
 }
 function PageHero({type,title,children}){
  return <div className={'pageHero '+type}><Photo n={type==='usa'?0:6}/><div>{type==='contact'&&<strong>Get In Touch</strong>}<h1>{title}</h1>{children}</div></div>
 }
 function Callout(){
- return <div className="callout"><div className="pair wrap"><div><h2>Dreaming of studying abroad but unsure where to start?</h2><p>Talk to us about your plans for the US.</p><a className="btn" href="#contact">Contact Us</a></div><Photo n={19}/></div></div>
+ return <div className="callout"><div className="pair wrap"><div><h2>Dreaming of studying abroad but unsure where to start?</h2><p>Tell us your preferred course and intake. We’ll help you identify the next step.</p><a className="btn" href="#contact">Contact Us</a></div><Photo n={19}/></div></div>
 }
 function Services(){
- return <><PageHero title="Our Services">GlobXplore helps you make informed decisions about studying in the United States. Get personal guidance from your first course search through to departure.</PageHero>
- {services.map(([name,n,,copy],i)=><Fragment key={name}><section className={'row '+(i%2?'flip pale':'')} id={'service'+i}><div className="wrap pair"><Photo n={n}/><div><h2><Icon name={['chat','plane','cap','bank','globe','home','mail','time'][i]}/> {name}</h2><p>{copy}</p></div></div></section>{i===2&&<Callout/>}</Fragment>)}</>
+ return <><PageHero title="Our Services">Choose a US program, prepare your application and plan your funding. Our counsellors can help you through your visa interview, travel arrangements and first days on campus.</PageHero>
+ {services.map(([name,n,,copy],i)=><Fragment key={name}><section className={'row '+(i%2?'flip pale':'')} id={'service'+i}><div className="wrap pair"><Photo n={n}/><div><h2><Icon name={serviceIcons[i]}/> {name}</h2><p>{copy}</p></div></div></section>{i===2&&<Callout/>}</Fragment>)}</>
+}
+function InterviewPractice(){
+ const prompts=[
+  ['Why did you choose this university?', 'Name a specific course or research project and explain how it fits your goals.'],
+  ['How does this degree build on your experience?', 'Describe a project you worked on and a skill you want to develop further.'],
+  ['How will you cover tuition and living expenses?', 'Use your actual budget and distinguish confirmed funding from pending applications.']
+ ]
+ const [step,setStep]=useState(0)
+ return <section className="wrap center" id="interview">
+  <h2>US Student Interview Practice</h2>
+  <p>Practise answering aloud in your own words, then check the prompt below.</p>
+  <div className="tile" aria-live="polite">
+   <small>Question {step+1} of {prompts.length}</small>
+   <h3 key={step}>{prompts[step][0]}</h3>
+   <details key={step}><summary>What to cover</summary><p>{prompts[step][1]}</p></details>
+   <button className="btn" onClick={()=>setStep((step+1)%prompts.length)}>{step===prompts.length-1?'Start again':'Next question'}</button>
+  </div>
+ </section>
 }
 function USA(){
- return <><PageHero type="usa" title="Study in the USA">Explore American universities, compare the cost of a degree and prepare for life on campus.</PageHero>
- {guide.map(([title,n,body,details],i)=><section className={'guide '+(i%2?'pale':'flip')} id={'guide'+i} key={title}><div className="pair wrap"><div className="blob"><Photo n={n}/></div><div><h2>{title}</h2><p>{body}</p>{Array.isArray(details)?<ul>{details.map(d=><li key={d}>{d}</li>)}</ul>:<p>{details}</p>}{i===4&&<a href="#ielts">Explore IELTS →</a>}{i===5&&<a href="https://travel.state.gov/content/travel/en/us-visas/study/student-visa.html">Official US student visa information ↗</a>}</div></div></section>)}<Callout/></>
+ return <><PageHero type="usa" title="Study in the USA">Compare campus life and research opportunities, plan your applications and explore scholarships and education loans.</PageHero>
+ {guide.map(([title,n,body,details],i)=><section className={'guide '+(i%2?'pale':'flip')} id={'guide'+i} key={title}><div className="pair wrap"><div className="blob"><Photo n={n}/></div><div><h2>{title}</h2><p>{body}</p>{Array.isArray(details)?<ul>{details.map(d=><li key={d}>{d}</li>)}</ul>:<p>{details}</p>}{i===4&&<a href="#ielts">Explore IELTS →</a>}{i===5&&<a href="https://travel.state.gov/content/travel/en/us-visas/study/student-visa.html">Official US student visa information ↗</a>}</div></div></section>)}<InterviewPractice/><Callout/></>
 }
 function IELTS(){
  const [tab,setTab]=useState(0)
  const [name,time,description,tip]=tests[tab]
  return <div className="ielts">
- <section className="pair wrap"><strong>IELTS</strong><div><h1>What is IELTS?</h1><p>The International English Language Testing System assesses how well you understand and use English. For students applying to US universities, IELTS Academic can be one way to demonstrate English proficiency.</p><p>Check which test your department accepts and whether it asks for a particular overall band or minimum scores in individual skills.</p><p>At GlobXplore, we help you plan practice around your application deadlines and the areas where you need the most support.</p></div></section>
+ <section className="pair wrap"><strong>IELTS</strong><div><h1>What is IELTS?</h1><p>The International English Language Testing System assesses how well you understand and use English. For students applying to US universities, IELTS Academic can be one way to demonstrate English proficiency.</p><p>Check which test your department accepts and whether it asks for a particular overall band or minimum scores in individual skills.</p><p>Start with a timed practice test. A GlobXplore counsellor can help you compare IELTS, TOEFL and PTE requirements and plan your preparation alongside any SAT, ACT, GRE or GMAT deadlines.</p><a href="#services/service9">Explore test preparation →</a></div></section>
  <section className="red"><div className="wrap grid center">{[['cap','Studies','Prepare for academic discussions, lectures and writing at an English-speaking university.'],['globe','Migration','Check the destination authority’s accepted test and version before registering.'],['bank','Work','Ask your employer or professional body what evidence of English proficiency it accepts.']].map(([icon,t,d])=><div key={t}><Icon name={icon}/><h3>IELTS for {t}</h3>{d}</div>)}</div></section>
  <section className="wrap center"><h2>IELTS test types</h2><div className="pair"><div><Photo n={11}/><h3>IELTS Academic</h3>For students planning undergraduate or postgraduate study in English. Practise analysing information, explaining ideas and responding to academic texts.</div><div><Photo n={6}/><h3>IELTS General Training</h3>Focuses on everyday, workplace and social English. Confirm which version is appropriate for your purpose before booking.</div></div></section>
  <section className="wrap"><h2>IELTS characteristics</h2><p>Both tests cover listening, reading, writing and speaking. Listening and Speaking are shared across both versions. The Reading and Writing tasks differ to reflect academic or everyday situations.</p><p>Your results include a band for each skill and an overall band. Compare each of these with your university’s requirements before deciding whether to retake the test.</p></section>
- <section className="wrap" id="format"><h2>IELTS Exam Format</h2><div className="tabs">{tests.map(([s],i)=><button key={s} aria-pressed={tab===i} onClick={()=>setTab(i)}><Icon name={['audio','cap','keys','mic'][i]}/>{s}</button>)}</div><div className="panel" aria-live="polite"><b>{name} · {time}</b><p>{description}</p><b>Practice exercise</b><p>{tip}</p><a href="#home/enquiry">Enquire about preparation →</a></div></section>
+ <section className="wrap" id="format"><h2>IELTS Exam Format</h2><div className="tabs">{tests.map(([s],i)=><button key={s} aria-pressed={tab===i} onClick={()=>setTab(i)}><Icon name={['audio','cap','keys','mic'][i]}/>{s}</button>)}</div><div key={tab} className="panel" aria-live="polite"><b>{name} · {time}</b><p>{description}</p><b>Practice exercise</b><p>{tip}</p><a href="#home/enquiry">Enquire about preparation →</a></div></section>
  <section className="wrap"><h3>Disclaimer</h3>GlobXplore provides independent preparation guidance. For registration, sample questions and current test details, visit <a href="https://ielts.org/">IELTS.org ↗</a>.</section></div>
 }
 function Contact(){
- return <><PageHero type="contact" title="Contact Us"/><section className="contactBox wrap"><div><Icon name="plane"/><h2>Send Us an Email</h2><a href={'mailto:'+email}>{email}</a></div><Form contact/></section><section className="center pale"><h2>Meet a Counsellor</h2><p>Ask our team about a convenient time for an online appointment or an office visit.</p><a href="#home/enquiry" className="btn">Request an appointment</a></section></>
+ return <><PageHero type="contact" title="Contact Us"/><section className="contactBox wrap"><div><Icon name="plane"/><h2>Send Us an Email</h2><a href={'mailto:'+email}>{email}</a></div><Form contact/></section><section className="center pale"><h2>Book a Study Abroad Consultation</h2><p>Share your preferred intake, subject and study budget so we can discuss suitable programs, scholarships and next steps.</p><a href="#home/enquiry" className="btn">Request an appointment</a></section></>
 }
 
 

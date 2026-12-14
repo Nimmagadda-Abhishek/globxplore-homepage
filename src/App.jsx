@@ -9,14 +9,20 @@ import './Header.css'
 import {useReveals, useReducedMotion} from './motion'
 
 const email=import.meta.env.VITE_COUNSELLING_EMAIL || 'info@globxplore.in'
-const serviceIcons=['chat','plane','cap','bank','globe','home','mail','time','chat','keys','mail','cap','bank']
+const serviceIcons=['chat','plane','cap','bank','globe','home','mail','time','chat','keys','mail','cap','bank','work','people','globe','shield','compare']
+const settlingIn=[5,4,13,14,15,16,17]
 const links=[
  ['Home','home'],['About','home/about',['Student questions','home/faq']],
  ['Study in the UK','uk',['Interview practice','uk/interview'],['All destinations','home/cities'],...countries.slice(1).map((c,i)=>[c,i===0?'usa':'home/country'+(i+1)])],
  ['Courses','ielts',['IELTS exam format','ielts/format'],['Test preparation','home/prep']],
- ['Services','services'],['Contact','contact'],['Blog','blog']
+ ['Services','services',['Student life abroad','services/student-life'],...settlingIn.map(i=>[services[i][0],'services/service'+i])],['Contact','contact'],['Blog','blog']
 ]
 const paths={
+ work:'M3 7h18v14H3zM8 7V3h8v4M3 12q9 5 18 0M12 13v3',
+ people:'M12 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM1 21v-2a7 6 0 0 1 14 0v2M16 4a4 4 0 0 1 0 8m1 2q6 1 6 7',
+ shield:'M12 2 3 6v5q0 7 9 11 9-4 9-11V6zM8 12l3 3 5-6',
+ compare:'M3 7h18l-4-4M21 17H3l4 4',
+
  chevron:'M6 9l6 6 6-6',
  menu:'M3 6h18M3 12h18M3 18h18',
  close:'M5 5l14 14M19 5 5 19',
@@ -104,6 +110,11 @@ function Footer(){
 }
 function Form({contact=false}){
  const [draft,setDraft]=useState(false)
+ const serviceField=useRef(null)
+ useEffect(()=>{
+  const selected=new URLSearchParams(window.location.search).get('service')
+  if(contact&&services.some(([name])=>name===selected))serviceField.current.value=selected
+ },[contact])
  const fields=contact?['Your name','Your email','Contact number','Subject']:['Your full name','Your email','Contact number','Course of interest']
  function submit(e){
   e.preventDefault()
@@ -115,7 +126,7 @@ function Form({contact=false}){
  {!contact&&<h2><Icon name="plane"/> Quick Enquiry</h2>}
  {fields.map(f=><label key={f}>{f}<input required={f!=='Contact number'} name={f} type={f.includes('email')?'email':f.includes('number')?'tel':'text'}/></label>)}
  <label>Preferred destination<select name="Destination">{countries.map(c=><option key={c}>{c}</option>)}</select></label>
- <label>Which service are you looking for?<select name="Service"><option>General consultation</option>{services.map(([s])=><option key={s}>{s}</option>)}</select></label>
+ <label>Which service are you looking for?<select ref={serviceField} name="Service"><option>General consultation</option>{services.map(([s])=><option key={s}>{s}</option>)}</select></label>
  <label>Your question (optional)<textarea rows={contact?5:2} name="Message" placeholder="Tell us about your preferred intake and study plans"/></label>
  <small>Send the draft in your email app to complete your enquiry.</small><button className="btn">{draft?'Reopen email draft':'Open email draft'}</button>
  <div role="status">{draft&&<div className="draft"><Icon name="mail"/> Finish sending in your email app. If it didn’t open, email {email} directly.</div>}</div>
@@ -192,6 +203,13 @@ function Home({anchor}){
  <div className="grid">{[8,2,9,0,10,11,1,12,7].map(i=><a className="tile" key={i} href={href('services/service'+i)}>
    <Icon name={serviceIcons[i]}/><h3>{services[i][0]}</h3>{services[i][2]}
  </a>)}</div><a className="btn" href={href('services')}>View all services</a></section>
+ <section className="pale studentLife"><div className="wrap">
+  <h2>Student life abroad</h2>
+  <p>From booking a flight to finding your first room, plan your move with a GlobXplore counsellor.</p>
+  <div className="lifeLinks">{settlingIn.map(i=><a key={i} href={href('services/service'+i)}>
+    <Icon name={serviceIcons[i]}/><span>{services[i][0]}</span><span aria-hidden="true">&rarr;</span>
+  </a>)}</div>
+ </div></section>
  <div id="prep" className="pair wrap center"><Photo n={17}/><div><b>PREPARE FOR UK ADMISSIONS</b><h2>IELTS | TOEFL | PTE</h2><p>English language tests</p><a className="btn" href={href('ielts')}>Explore IELTS</a> <a className="btn" href={href('home/enquiry')}>Enroll Now</a></div></div>
  <Posts featured/>
  <a className="promo" href={href('uk')}>Study in the UK →</a>
@@ -225,8 +243,23 @@ function Callout(){
  return <div className="callout"><div className="pair wrap"><div><h2>Dreaming of studying abroad but unsure where to start?</h2><p>Tell us your preferred course and intake. We’ll help you identify the next step.</p><a className="btn" href={href('contact')}>Contact Us</a></div><Photo n={19}/></div></div>
 }
 function Services(){
- return <><PageHero title="Our Services">Choose a course in the UK or another destination, prepare your application and plan your funding. Our counsellors can help you through your visa interview, travel arrangements and first days on campus.</PageHero>
- {services.map(([name,n,,copy],i)=><Fragment key={name}><section className={'row '+(i%2?'flip pale':'')} id={'service'+i}><div className="wrap pair"><Photo n={n}/><div><h2><Icon name={serviceIcons[i]}/> {name}</h2><p>{copy}</p></div></div></section>{i===2&&<Callout/>}</Fragment>)}</>
+ return <><PageHero title="Our Services">Get help choosing a course, preparing your application and settling into your university city.<br/><a className="btn" href="#student-life">Explore student life abroad</a></PageHero>
+ {services.map(([name,n,,copy],i)=>settlingIn.includes(i)?null:<Fragment key={name}>
+  <section className={'row '+(i%2?'flip pale':'')} id={'service'+i}>
+   <div className="wrap pair"><Photo n={n}/><div><h2><Icon name={serviceIcons[i]}/> {name}</h2><p>{copy}</p></div></div>
+  </section>{i===2&&<Callout/>}
+ </Fragment>)}
+ <section id="student-life" className="studentLife pale"><div className="wrap">
+  <h2>Student life abroad</h2>
+  <p>Planning a move to the UK, USA, Canada, Australia, Ireland or France? Choose a service and tell us where you’re studying.</p>
+  <div className="lifeCards">{settlingIn.map(i=>{
+   const [name,,,copy]=services[i]
+   return <article key={i} id={'service'+i}>
+    <Icon name={serviceIcons[i]}/><h3>{name}</h3><p>{copy}</p>
+    <a href={href('contact')+'?service='+encodeURIComponent(name)} aria-label={'Enquire about '+name}>Enquire now &rarr;</a>
+   </article>
+  })}</div>
+ </div></section></>
 }
 function InterviewPractice({country='US'}){
  const prompts=[

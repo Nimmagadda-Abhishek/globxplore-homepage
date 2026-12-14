@@ -24,7 +24,8 @@ try{
 }finally{await server.close()}
 for(const [path,html] of pages){
  for(const [,link] of html.matchAll(/<a [^>]*href="(\/[^"]*)"/g)){
-  const [to,id]=link.split('#')
+  const target=new URL(link,origin)
+  const to=target.pathname, id=target.hash.slice(1)
   if(!pages.has(to)||id&&!pages.get(to).includes('id="'+id+'"'))throw Error(path+' links to missing '+link)
  }
 }

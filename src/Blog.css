@@ -1,0 +1,12 @@
+#news small{margin:20px 20px 0;color:#965000;font-weight:650}
+#news .post{overflow:hidden;border-radius:14px}
+#news h3{margin-top:8px}
+.reading .column{width:min(88%,760px);margin:auto;padding:44px 0;font-size:clamp(16px,1.3vw,19px);line-height:1.75}
+.reading h1{font-size:clamp(32px,4vw,54px);letter-spacing:-.035em;margin:24px 0 12px}
+.reading h2{font-size:clamp(24px,2.4vw,31px);margin-bottom:12px}
+.reading section{padding:26px 0}
+.reading aside{border-left:4px solid var(--orange);padding:10px 22px;margin-bottom:12px}
+.reading aside a{display:block;margin-top:6px}
+.reading a:not(.btn){text-decoration:underline;text-underline-offset:4px}
+.crumbs{font-size:15px}
+.reading .next{border-top:1px solid #dce7ef;margin-top:36px;padding-top:22px}

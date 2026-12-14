@@ -79,11 +79,3 @@ export const tests = [
  ['Writing','60 minutes','For Academic Task 1, describe visual information in at least 150 words. For Task 2, write an essay of at least 250 words.','Reserve about 20 minutes for the first task and 40 minutes for the essay, including a final check.'],
  ['Speaking','11–14 minutes','The interview includes familiar questions, a short individual talk and a discussion related to your talk.','Record yourself describing a course you enjoyed. Give a specific example and explain why it mattered.']
 ]
-export const posts=[
- ['Getting ready for IELTS Academic',11,'Try a timed sample before booking a test. Use your results to decide where to focus your practice.','#ielts/format'],
- ['How to shortlist UK universities',15,'Start with a degree, then compare the courses, campus location and cost of each option.','#uk/guide1'],
- ['Funding your UK degree',13,'Compare scholarship deadlines and prepare questions for your education loan provider.','#uk/guide6'],
- ['Choosing your first home',12,'Compare housing contracts and transport before you commit to a room.','#uk/guide3'],
- ['Preparing for your interview',7,'Practise explaining your program choice and organising your records.','#uk/interview'],
- ['Before you fly',14,'Check arrival arrangements, move-in dates and orientation times.','#services/service7']
-]

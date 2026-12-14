@@ -1,0 +1,26 @@
+# GlobXplore
+
+> GlobXplore is an overseas education consultancy for students in India, with a focus on UK admissions. Other destinations include the United States, Canada, Australia, Ireland and France.
+
+## Study destinations and services
+
+- [Study Abroad Consultants in India for UK Admissions](https://globxplore.in/): Plan UK university applications with GlobXplore. Compare courses, scholarships and English tests, or explore the USA, Canada, Australia, Ireland and France.
+- [Study in the UK for Indian Students](https://globxplore.in/study-in-uk/): Compare UK courses, tuition, accommodation and scholarships. Plan your application, understand CAS and practise interview questions.
+- [Study in the USA for Indian Students](https://globxplore.in/study-in-usa/): Explore American universities, degree options, living costs, student funding and interview preparation with GlobXplore.
+- [Overseas Education Counselling and Application Services](https://globxplore.in/services/): Explore profile assessment, course selection, statement of purpose review, test preparation and student visa support for overseas study.
+- [IELTS Academic Preparation and Exam Format](https://globxplore.in/ielts/): Explore IELTS Academic and General Training and practise listening, reading, writing and speaking with sample exercises.
+- [Contact GlobXplore for Study Abroad Counselling](https://globxplore.in/contact/): Request a study abroad consultation. Tell us your preferred country, course and intake to discuss applications and funding.
+- [UK Study Abroad Blog for Indian Students](https://globxplore.in/blog/): Read practical guides on UK admissions, UCAS applications, scholarships, student budgets, CAS and IELTS preparation.
+
+## Student guides
+
+- [How to shortlist UK universities from India](https://globxplore.in/blog/shortlist-uk-universities/): Compare UK courses by eligibility, modules, assessment and total cost. Use a worked example to choose between two similar degrees.
+- [UK study costs for Indian students – a worked budget](https://globxplore.in/blog/uk-study-budget-indian-students/): Build a UK study budget in pounds and rupees, compare rent contracts and avoid counting a tuition deposit twice.
+- [UK offer letter vs CAS – what to check before applying](https://globxplore.in/blog/uk-offer-letter-to-cas/): Understand the difference between a UK university offer and a CAS, what to ask admissions and where to find official Student visa guidance.
+- [How to plan your UCAS personal statement from India](https://globxplore.in/blog/ucas-personal-statement-india/): Turn school projects, coursework and experience outside class into specific evidence for your UCAS undergraduate application.
+- [UK scholarships for Indian students – a search checklist](https://globxplore.in/blog/uk-scholarship-checklist/): Find scholarships for your UK course, check eligibility for Indian applicants and track separate award deadlines and conditions.
+- [IELTS Academic preparation – a four-week study plan](https://globxplore.in/blog/ielts-academic-study-plan/): Use practice tests and a weekly error log to prepare for IELTS Academic listening, reading, writing and speaking.
+
+## Optional
+
+- [XML sitemap](https://globxplore.in/sitemap.xml)

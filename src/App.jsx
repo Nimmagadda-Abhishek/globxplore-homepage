@@ -1,5 +1,8 @@
+import {Article,Posts} from './Blog'
+import {articles} from './articles'
+import {href,routes} from './routes'
 import {useState,useEffect,useRef,Fragment} from 'react'
-import {countries,ukGuide,universities,services,guide,posts,tests} from './content'
+import {countries,ukGuide,universities,services,guide,tests} from './content'
 import './App.css'
 import './motion.css'
 import './Header.css'
@@ -11,7 +14,7 @@ const links=[
  ['Home','home'],['About','home/about',['Student questions','home/faq']],
  ['Study in the UK','uk',['Interview practice','uk/interview'],['All destinations','home/cities'],...countries.slice(1).map((c,i)=>[c,i===0?'usa':'home/country'+(i+1)])],
  ['Courses','ielts',['IELTS exam format','ielts/format'],['Test preparation','home/prep']],
- ['Services','services'],['Contact','contact'],['News & Posts','home/news']
+ ['Services','services'],['Contact','contact'],['Blog','blog']
 ]
 const paths={
  chevron:'M6 9l6 6 6-6',
@@ -42,7 +45,7 @@ function Header({page,hash}){
  const [menu,setMenu]=useState(false)
  const [drop,setDrop]=useState('')
  const [query,setQuery]=useState('')
- const choices=[...links,...services.map(([s],i)=>[s,'services/service'+i]),...ukGuide.map(([s],i)=>[s,'uk/guide'+i]),...countries.map((c,i)=>[c,destination(i)]),...universities.map(([s,u],i)=>[s+' · '+u,'home/city'+i]),['IELTS Academic','ielts'],['Enquiry Form','home/enquiry']]
+ const choices=[...links,...articles.map(a=>[a.title,a.slug]),...services.map(([s],i)=>[s,'services/service'+i]),...ukGuide.map(([s],i)=>[s,'uk/guide'+i]),...countries.map((c,i)=>[c,destination(i)]),...universities.map(([s,u],i)=>[s+' · '+u,'home/city'+i]),['IELTS Academic','ielts'],['Enquiry Form','home/enquiry']]
  const results=choices.filter(([s])=>s.toLowerCase().includes(query.trim().toLowerCase()))
  function close(){setMenu(false);setDrop('')}
  useEffect(()=>{
@@ -68,8 +71,8 @@ function Header({page,hash}){
   }
  }
  return <header ref={header} onKeyDown={escape} onClick={e=>{if(e.target.closest('a'))close()}}>
-   <a href="#home" className="brand"><img src="/favicon.jpg" alt="GlobXplore Overseas Education Consultancy"/></a>
-   <div className="top"><a href={'mailto:'+email}><Icon name="mail"/>{email}</a><a href="#home/enquiry"><Icon name="chat"/>Enquiry Form</a></div>
+   <a href={href('home')} className="brand"><img src="/favicon.jpg" alt="GlobXplore Overseas Education Consultancy"/></a>
+   <div className="top"><a href={'mailto:'+email}><Icon name="mail"/>{email}</a><a href={href('home/enquiry')}><Icon name="chat"/>Enquiry Form</a></div>
    <button className="mobile" onClick={()=>{setDrop('');setMenu(!menu)}} aria-controls="primary" aria-expanded={menu}>
     Menu <Icon name={menu?'close':'menu'}/>
    </button>
@@ -78,14 +81,14 @@ function Header({page,hash}){
      const open=drop===url
      const id='items-'+url.replace('/','-')
      return <div key={url} className="navItem">
-      <a aria-current={url===active?'location':undefined} href={'#'+url}>{label}</a>
+      <a aria-current={url===active?'location':undefined} href={href(url)}>{label}</a>
       {!!sub.length&&<button className="chevron" aria-label={label+' options'} aria-expanded={open}
        aria-controls={open?id:undefined} onClick={()=>setDrop(open?'':url)}><Icon name="chevron"/></button>}
-      {open&&<aside id={id}>{[[label,url],...sub].map(([title,to])=><a key={to} href={'#'+to}>{title}</a>)}</aside>}
+      {open&&<aside id={id}>{[[label,url],...sub].map(([title,to])=><a key={to} href={href(to)}>{title}</a>)}</aside>}
      </div>
     })}
     <button className="searchToggle" aria-label="Search" aria-expanded={drop==='search'} onClick={()=>setDrop(drop==='search'?'':'search')}><Icon name="search"/></button>
-   {drop==='search'&&<aside className="search"><input autoFocus type="search" placeholder="Search courses, cities and services" aria-label="Search the site" value={query} onChange={e=>setQuery(e.target.value)}/>{results.map(([s,u])=><a key={s} href={'#'+u}>{s}</a>)}{!results.length&&'No results found.'}</aside>}
+   {drop==='search'&&<aside className="search"><input autoFocus type="search" placeholder="Search courses, cities and services" aria-label="Search the site" value={query} onChange={e=>setQuery(e.target.value)}/>{results.map(([s,u])=><a key={s} href={href(u)}>{s}</a>)}{!results.length&&'No results found.'}</aside>}
    </nav>
  </header>
 }
@@ -93,10 +96,10 @@ function destination(i){
  return i===0?'uk':i===1?'usa':'home/country'+i
 }
 function Footer(){
- return <footer><div className="wrap"><div className="cityLinks">{countries.map((c,i)=><a key={c} href={'#'+destination(i)}>{c}</a>)}</div>
- <div className="grid"><div><h3>GlobXplore</h3>Overseas Education Consultancy<p>UK admissions, scholarship guidance and visa preparation for students in India.</p><a href="#contact">Contact our team →</a></div>
- <div><h3>Student Services</h3><a href="#uk">Study in the UK</a><a href="#usa">Study in the USA</a><a href="#ielts">IELTS preparation</a><a href="#services">Admission guidance</a><a href="#home/news">News & Posts</a></div>
- <div><h3>For Enquiries</h3><a href={'mailto:'+email}>{email}</a><a href="#home/enquiry">Enquiry form</a><a href="#home/faq">Student questions</a></div></div>
+ return <footer><div className="wrap"><div className="cityLinks">{countries.map((c,i)=><a key={c} href={href(destination(i))}>{c}</a>)}</div>
+ <div className="grid"><div><h3>GlobXplore</h3>Overseas Education Consultancy<p>UK admissions, scholarship guidance and visa preparation for students in India.</p><a href={href('contact')}>Contact our team →</a></div>
+ <div><h3>Student Services</h3><a href={href('uk')}>Study in the UK</a><a href={href('usa')}>Study in the USA</a><a href={href('ielts')}>IELTS preparation</a><a href={href('services')}>Admission guidance</a><a href="/blog/">Blog</a></div>
+ <div><h3>For Enquiries</h3><a href={'mailto:'+email}>{email}</a><a href={href('home/enquiry')}>Enquiry form</a><a href={href('home/faq')}>Student questions</a></div></div>
  <div className="copyright">© {new Date().getFullYear()} GlobXplore <a href="#" onClick={e=>{e.preventDefault();window.scrollTo(0,0)}}>Back to top ↑</a></div></div></footer>
 }
 function Form({contact=false}){
@@ -161,7 +164,7 @@ function Hero(){
    <button className="arrow" aria-label="Previous slide" onClick={()=>show(index-1,-1)}>&lsaquo;</button>
    <div className="symbols" key={'icons'+index}>{['mic','keys','audio','laptop'].map(n=><i key={n}><Icon name={n}/></i>)}</div>
    <div className="caption" aria-live={playing?'off':'polite'} aria-atomic="true" style={{'--shift':direction*32+'px'}}>
-    <div key={index} className="slideCopy"><div>{intro}</div><h1>{title}</h1><a className="btn" href={link}>{label}</a></div>
+    <div key={index} className="slideCopy"><div>{intro}</div><h1>{title}</h1><a className="btn" href={href(link)}>{label}</a></div>
    </div>
    <button className="arrow" aria-label="Next slide" onClick={()=>show(index+1,1)}>&rsaquo;</button>
    <div className="slideControls">
@@ -180,40 +183,37 @@ function Schools({anchor=''}){
  </section>
 }
 function Home({anchor}){
- const [more,setMore]=useState(false)
+
  return <><Hero/>
- <div className="pale"><div className="wrap stats">{[['globe','6','Study destinations','home/cities'],['cap','4','IELTS skills','ielts/format'],['bank',universities.length,'Featured universities','home/universities'],['time',services.length,'Student services','services']].map(([icon,value,title,url])=><a key={title} href={'#'+url}><Icon name={icon}/><b>{value}</b>{title}</a>)}</div></div>
- <section className="wrap pair welcome" id="about"><Photo n={16}/><div><h2>Welcome to GlobXplore</h2><p>We help students in India plan undergraduate and postgraduate study in the UK. You can also compare options in the USA, Canada, Australia, Ireland and France. We start with your academic record, career plans and budget, then help you compare courses and build a university shortlist.</p><p>Bring us your questions about test scores, scholarships or education loans. We can also review your application, practise interview questions with you and help you plan your arrival.</p><a href="#services">Explore all services →</a></div></section>
- <section className="pale" id="cities"><div className="wrap"><h2>Choose Your Study Destination</h2><div className="grid">{countries.map((country,i)=><a className="city" key={country} href={'#'+destination(i)}><Place index={i}/><b>{country}</b></a>)}</div></div></section>
+ <div className="pale"><div className="wrap stats">{[['globe','6','Study destinations','home/cities'],['cap','4','IELTS skills','ielts/format'],['bank',universities.length,'Featured universities','home/universities'],['time',services.length,'Student services','services']].map(([icon,value,title,url])=><a key={title} href={href(url)}><Icon name={icon}/><b>{value}</b>{title}</a>)}</div></div>
+ <section className="wrap pair welcome" id="about"><Photo n={16}/><div><h2>Welcome to GlobXplore</h2><p>We help students in India plan undergraduate and postgraduate study in the UK. You can also compare options in the USA, Canada, Australia, Ireland and France. We start with your academic record, career plans and budget, then help you compare courses and build a university shortlist.</p><p>Bring us your questions about test scores, scholarships or education loans. We can also review your application, practise interview questions with you and help you plan your arrival.</p><a href={href('services')}>Explore all services →</a></div></section>
+ <section className="pale" id="cities"><div className="wrap"><h2>Choose Your Study Destination</h2><div className="grid">{countries.map((country,i)=><a className="city" key={country} href={href(destination(i))}><Place index={i}/><b>{country}</b></a>)}</div></div></section>
  <section className="wrap center"><h2>Overseas Education Services</h2>
- <div className="grid">{[8,2,9,0,10,11,1,12,7].map(i=><a className="tile" key={i} href={'#services/service'+i}>
+ <div className="grid">{[8,2,9,0,10,11,1,12,7].map(i=><a className="tile" key={i} href={href('services/service'+i)}>
    <Icon name={serviceIcons[i]}/><h3>{services[i][0]}</h3>{services[i][2]}
- </a>)}</div><a className="btn" href="#services">View all services</a></section>
- <div id="prep" className="pair wrap center"><Photo n={17}/><div><b>PREPARE FOR UK ADMISSIONS</b><h2>IELTS | TOEFL | PTE</h2><p>English language tests</p><a className="btn" href="#ielts">Explore IELTS</a> <a className="btn" href="#home/enquiry">Enroll Now</a></div></div>
- <section id="news" className="wrap center"><h2>News & Posts</h2><div className="grid">{posts.slice(0,more?6:3).map(([title,n,desc,url])=><a key={title} className="post pale" href={url}><Photo n={n}/><h3>{title}</h3><p>{desc}</p></a>)}</div><button className="btn" onClick={()=>setMore(!more)}>{more?'Show Less':'View More »'}</button></section>
- <a className="promo" href="#uk">Study in the UK →</a>
+ </a>)}</div><a className="btn" href={href('services')}>View all services</a></section>
+ <div id="prep" className="pair wrap center"><Photo n={17}/><div><b>PREPARE FOR UK ADMISSIONS</b><h2>IELTS | TOEFL | PTE</h2><p>English language tests</p><a className="btn" href={href('ielts')}>Explore IELTS</a> <a className="btn" href={href('home/enquiry')}>Enroll Now</a></div></div>
+ <Posts featured/>
+ <a className="promo" href={href('uk')}>Study in the UK →</a>
  <section className="pale" id="enquiry"><div className="wrap pair"><Photo n={18}/><Form/></div></section>
  <section className="wrap center" id="faq"><h2>Student Questions</h2><div className="grid">{[['When do I start?','Work backwards from the earliest application or scholarship deadline. Allow time for testing and recommendations.'],['What should I bring?','Bring your marksheets, scores, preferred subjects and an estimated annual budget.'],['Which UK intake should I choose?','Check the start dates for your chosen course and allow time for English tests, funding and visa preparation.']].map(([q,a],i)=><article className="tile" key={q}><Photo n={i+9}/><h3>{q}</h3>{a}</article>)}</div></section><Schools key={anchor} anchor={anchor}/></>
 }
-export default function App(){
- const [hash,setHash]=useState(location.hash)
- const [route,anchor]=hash.slice(1).split('/')
- const pages={home:Home,services:Services,uk:UK,usa:USA,ielts:IELTS,contact:Contact}
- const page=Object.hasOwn(pages,route)?route:'home'
- const Page=pages[page]
+export default function App({page='home'}){
+ const [anchor,setAnchor]=useState('')
+ const pages={home:Home,services:Services,uk:UK,usa:USA,ielts:IELTS,contact:Contact,blog:Posts}
+ const Page=pages[page]||Article
  useReveals(page)
  useEffect(()=>{
-  function change(){setHash(location.hash)}
+  document.title=routes[page][1]+' | GlobXplore'
+  function change(){setAnchor(location.hash.slice(1))}
+  change()
   window.addEventListener('hashchange',change)
   return ()=>window.removeEventListener('hashchange',change)
- },[])
+ },[page])
  useEffect(()=>{
-  document.title=({home:'Study in the UK and Abroad',uk:'UK Study Guide',ielts:'IELTS',usa:'US Study Guide',services:'Our Services',contact:'Contact Us'})[page]+' | GlobXplore'
-  const target=document.getElementById(anchor||route)
-  if(target)target.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
-  else window.scrollTo({top:0,behavior:"instant"})
- },[hash,anchor,page,route])
- return <div id="top"><Header page={page} hash={hash}/><main key={page}><Page anchor={anchor}/></main><Footer/></div>
+  if(anchor)document.getElementById(anchor)?.scrollIntoView()
+ },[anchor])
+ return <div id="top"><Header page={Page===Article?'blog':page} hash={'#'+page+(anchor?'/'+anchor:'')}/><main><Page page={page} anchor={anchor}/></main><Footer/></div>
 }
 function Place({index}){
  return <div className="photo place" aria-hidden="true" style={{'--x':(index%2)*100+'%','--y':Math.floor(index/2)*50+'%'}}/>
@@ -222,7 +222,7 @@ function PageHero({type,title,children}){
  return <div className={'pageHero '+type}>{type==='uk'?<Place index={0}/>:<Photo n={type==='usa'?0:6}/>}<div>{type==='contact'&&<strong>Get In Touch</strong>}<h1>{title}</h1>{children}</div></div>
 }
 function Callout(){
- return <div className="callout"><div className="pair wrap"><div><h2>Dreaming of studying abroad but unsure where to start?</h2><p>Tell us your preferred course and intake. We’ll help you identify the next step.</p><a className="btn" href="#contact">Contact Us</a></div><Photo n={19}/></div></div>
+ return <div className="callout"><div className="pair wrap"><div><h2>Dreaming of studying abroad but unsure where to start?</h2><p>Tell us your preferred course and intake. We’ll help you identify the next step.</p><a className="btn" href={href('contact')}>Contact Us</a></div><Photo n={19}/></div></div>
 }
 function Services(){
  return <><PageHero title="Our Services">Choose a course in the UK or another destination, prepare your application and plan your funding. Our counsellors can help you through your visa interview, travel arrangements and first days on campus.</PageHero>
@@ -247,33 +247,33 @@ function InterviewPractice({country='US'}){
  </section>
 }
 function UK(){
- return <><PageHero type="uk" title="Study in the UK">Find the right course, compare UK university offers and prepare for your first term. <br/><a className="btn" href="#home/universities">Browse UK universities</a></PageHero>
+ return <><PageHero type="uk" title="Study in the UK">Find the right course, compare UK university offers and prepare for your first term. <br/><a className="btn" href={href('home/universities')}>Browse UK universities</a></PageHero>
  {ukGuide.map(([title,n,body,details],i)=><section className={'guide '+(i%2?'pale':'flip')} id={'guide'+i} key={title}>
   <div className="pair wrap"><div className="blob"><Photo n={n}/></div><div><h2>{title}</h2><p>{body}</p>
   {Array.isArray(details)?<ul>{details.map(d=><li key={d}>{d}</li>)}</ul>:<p>{details}</p>}
   {i===1&&<a href="https://www.ucas.com/">Explore UCAS &#8599;</a>}
-  {i===4&&<a href="#ielts">Explore IELTS &rarr;</a>}
+  {i===4&&<a href={href('ielts')}>Explore IELTS &rarr;</a>}
   {i===5&&<a href="https://www.gov.uk/student-visa">Official UK Student visa guidance &#8599;</a>}
   </div></div></section>)}
  <InterviewPractice country="UK"/><Callout/></>
 }
 function USA(){
  return <><PageHero type="usa" title="Study in the USA">Compare campus life and research opportunities, plan your applications and explore scholarships and education loans.</PageHero>
- {guide.map(([title,n,body,details],i)=><section className={'guide '+(i%2?'pale':'flip')} id={'guide'+i} key={title}><div className="pair wrap"><div className="blob"><Photo n={n}/></div><div><h2>{title}</h2><p>{body}</p>{Array.isArray(details)?<ul>{details.map(d=><li key={d}>{d}</li>)}</ul>:<p>{details}</p>}{i===4&&<a href="#ielts">Explore IELTS →</a>}{i===5&&<a href="https://travel.state.gov/content/travel/en/us-visas/study/student-visa.html">Official US student visa information ↗</a>}</div></div></section>)}<InterviewPractice/><Callout/></>
+ {guide.map(([title,n,body,details],i)=><section className={'guide '+(i%2?'pale':'flip')} id={'guide'+i} key={title}><div className="pair wrap"><div className="blob"><Photo n={n}/></div><div><h2>{title}</h2><p>{body}</p>{Array.isArray(details)?<ul>{details.map(d=><li key={d}>{d}</li>)}</ul>:<p>{details}</p>}{i===4&&<a href={href('ielts')}>Explore IELTS →</a>}{i===5&&<a href="https://travel.state.gov/content/travel/en/us-visas/study/student-visa.html">Official US student visa information ↗</a>}</div></div></section>)}<InterviewPractice/><Callout/></>
 }
 function IELTS(){
  const [tab,setTab]=useState(0)
  const [name,time,description,tip]=tests[tab]
  return <div className="ielts">
- <section className="pair wrap"><strong>IELTS</strong><div><h1>What is IELTS?</h1><p>The International English Language Testing System assesses how well you understand and use English. For students applying to universities in the UK and abroad, IELTS Academic can be one way to demonstrate English proficiency.</p><p>Check which test your department accepts and whether it asks for a particular overall band or minimum scores in individual skills.</p><p>Start with a timed practice test. A GlobXplore counsellor can help you compare IELTS, TOEFL and PTE requirements and plan your preparation around your course and scholarship deadlines.</p><a href="#services/service9">Explore test preparation →</a></div></section>
+ <section className="pair wrap"><strong>IELTS</strong><div><h1>What is IELTS?</h1><p>The International English Language Testing System assesses how well you understand and use English. For students applying to universities in the UK and abroad, IELTS Academic can be one way to demonstrate English proficiency.</p><p>Check which test your department accepts and whether it asks for a particular overall band or minimum scores in individual skills.</p><p>Start with a timed practice test. A GlobXplore counsellor can help you compare IELTS, TOEFL and PTE requirements and plan your preparation around your course and scholarship deadlines.</p><a href={href('services/service9')}>Explore test preparation →</a></div></section>
  <section className="red"><div className="wrap grid center">{[['cap','Studies','Prepare for academic discussions, lectures and writing at an English-speaking university.'],['globe','Migration','Check the destination authority’s accepted test and version before registering.'],['bank','Work','Ask your employer or professional body what evidence of English proficiency it accepts.']].map(([icon,t,d])=><div key={t}><Icon name={icon}/><h3>IELTS for {t}</h3>{d}</div>)}</div></section>
  <section className="wrap center"><h2>IELTS test types</h2><div className="pair"><div><Photo n={11}/><h3>IELTS Academic</h3>For students planning undergraduate or postgraduate study in English. Practise analysing information, explaining ideas and responding to academic texts.</div><div><Photo n={6}/><h3>IELTS General Training</h3>Focuses on everyday, workplace and social English. Confirm which version is appropriate for your purpose before booking.</div></div></section>
  <section className="wrap"><h2>IELTS characteristics</h2><p>Both tests cover listening, reading, writing and speaking. Listening and Speaking are shared across both versions. The Reading and Writing tasks differ to reflect academic or everyday situations.</p><p>Your results include a band for each skill and an overall band. Compare each of these with your university’s requirements before deciding whether to retake the test.</p></section>
- <section className="wrap" id="format"><h2>IELTS Exam Format</h2><div className="tabs">{tests.map(([s],i)=><button key={s} aria-pressed={tab===i} onClick={()=>setTab(i)}><Icon name={['audio','cap','keys','mic'][i]}/>{s}</button>)}</div><div key={tab} className="panel" aria-live="polite"><b>{name} · {time}</b><p>{description}</p><b>Practice exercise</b><p>{tip}</p><a href="#home/enquiry">Enquire about preparation →</a></div></section>
+ <section className="wrap" id="format"><h2>IELTS Exam Format</h2><div className="tabs">{tests.map(([s],i)=><button key={s} aria-pressed={tab===i} onClick={()=>setTab(i)}><Icon name={['audio','cap','keys','mic'][i]}/>{s}</button>)}</div><div key={tab} className="panel" aria-live="polite"><b>{name} · {time}</b><p>{description}</p><b>Practice exercise</b><p>{tip}</p><a href={href('home/enquiry')}>Enquire about preparation →</a></div></section>
  <section className="wrap"><h3>Disclaimer</h3>GlobXplore provides independent preparation guidance. For registration, sample questions and current test details, visit <a href="https://ielts.org/">IELTS.org ↗</a>.</section></div>
 }
 function Contact(){
- return <><PageHero type="contact" title="Contact Us"/><section className="contactBox wrap"><div><Icon name="plane"/><h2>Send Us an Email</h2><a href={'mailto:'+email}>{email}</a></div><Form contact/></section><section className="center pale"><h2>Plan Your UK or Overseas Studies</h2><p>Share your preferred intake, subject and study budget so we can discuss suitable programs, scholarships and next steps.</p><a href="#home/enquiry" className="btn">Request an appointment</a></section></>
+ return <><PageHero type="contact" title="Contact Us"/><section className="contactBox wrap"><div><Icon name="plane"/><h2>Send Us an Email</h2><a href={'mailto:'+email}>{email}</a></div><Form contact/></section><section className="center pale"><h2>Plan Your UK or Overseas Studies</h2><p>Share your preferred intake, subject and study budget so we can discuss suitable programs, scholarships and next steps.</p><a href={href('home/enquiry')} className="btn">Request an appointment</a></section></>
 }
 
 
